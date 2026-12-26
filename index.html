@@ -186,6 +186,15 @@
     let musicPausedByUser = false;
     let musicStarting = false;
 
+    // Always open on the blue cover, even if the browser restores scroll.
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    function resetNativeScroll() {
+      viewport.scrollTop = 0;
+    }
+    resetNativeScroll();
+    requestAnimationFrame(resetNativeScroll);
+    window.addEventListener("load", resetNativeScroll, { once: true });
+
     const slides = [];
     const dots = [];
     slidesData.forEach((src, index) => {
@@ -266,7 +275,10 @@
     ["touchstart", "touchend", "pointerdown", "click"].forEach(type => {
       window.addEventListener(type, unlockMusic, { capture: true, passive: true });
     });
-    window.addEventListener("pageshow", () => setTimeout(unlockMusic, 100));
+    window.addEventListener("pageshow", () => {
+      resetNativeScroll();
+      setTimeout(unlockMusic, 100);
+    });
     setTimeout(unlockMusic, 150);
 
     function updateProgress() {
